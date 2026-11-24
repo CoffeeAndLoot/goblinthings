@@ -209,27 +209,38 @@ function Look.IconButton(parent, name, size, onClick, fallbackText)
     return b
 end
 
--- A flat horizontal slider: a thin track and a gold thumb. SetThumbTexture
--- takes a file (SimpleSliderAPIDocumentation: TextureAsset), so it is given a
--- file this addon ships and the colour then replaces it. onChange(value) runs
--- on every change, a SetValue from code included: the caller tells them apart.
-function Look.Slider(parent, width, height, min, max, step, onChange)
+-- A flat slider: a thin track and a gold thumb; across, or `vertical` (a scroll
+-- bar: its min at the top). SetThumbTexture takes a file
+-- (SimpleSliderAPIDocumentation: TextureAsset), so it is given a file this addon
+-- ships and the colour then replaces it. onChange(value) runs on every change, a
+-- SetValue from code included: the caller tells them apart.
+function Look.Slider(parent, width, height, min, max, step, onChange, vertical)
     local s = CreateFrame("Slider", nil, parent)
     s:SetSize(width, height)
-    s:SetOrientation("HORIZONTAL")
+    s:SetOrientation(vertical and "VERTICAL" or "HORIZONTAL")
     s:SetMinMaxValues(min, max)
     s:SetValueStep(step)
     s:SetObeyStepOnDrag(true)
     s:EnableMouse(true)
     local track = Look.Texture(s, "BACKGROUND", Look.COLOUR.line)
-    track:SetHeight(2)
-    track:SetPoint("LEFT", s, "LEFT")
-    track:SetPoint("RIGHT", s, "RIGHT")
+    if vertical then
+        track:SetWidth(2)
+        track:SetPoint("TOP", s, "TOP")
+        track:SetPoint("BOTTOM", s, "BOTTOM")
+    else
+        track:SetHeight(2)
+        track:SetPoint("LEFT", s, "LEFT")
+        track:SetPoint("RIGHT", s, "RIGHT")
+    end
     s:SetThumbTexture(Look.ICONS .. "close-32")
     local thumb = s:GetThumbTexture()
     if thumb then
         thumb:SetColorTexture(Look.RGB("gold"))
-        thumb:SetSize(10, height)
+        if vertical then
+            thumb:SetSize(width, 24)
+        else
+            thumb:SetSize(10, height)
+        end
     end
     s:SetScript("OnValueChanged", function(_, value)
         onChange(value)
