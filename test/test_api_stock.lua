@@ -105,6 +105,27 @@ return function(h)
         end)
     end)
 
+    h.describe("API.ItemType", function()
+        local function instant(itemType, subType)
+            C_Item = { GetItemInfoInstant = function(id) return id, itemType, subType, "", 1, 7, 0 end }
+        end
+        h.it("is the item's subtype, or its type when the subtype is blank", function()
+            instant("Tradeskill", "Leather")
+            h.eq(fresh().ItemType(2318), "Leather")
+            instant("Tradeskill", "")
+            h.eq(fresh().ItemType(2318), "Tradeskill")
+            instant("Tradeskill", nil)
+            h.eq(fresh().ItemType(2318), "Tradeskill")
+            clear()
+        end)
+        h.it("is nothing when the game names neither, or has no call", function()
+            instant("", "")
+            h.eq(fresh().ItemType(2318), nil)
+            clear()
+            h.eq(fresh().ItemType(2318), nil)
+        end)
+    end)
+
     h.describe("API.Me", function()
         -- Forever has one realm (GetRealmName answers blank, seen 2026-11-23) and names are a first
         -- name and a surname, unique across the region: UnitName's second return is the surname

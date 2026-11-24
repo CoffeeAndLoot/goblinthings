@@ -160,13 +160,16 @@ function Stock.Lines(stock, itemID)
     return lines
 end
 
--- The Stock tab's rows: held items whose name holds text (plain, any case), by name.
-function Stock.Search(stock, text)
+-- The Stock tab's rows: held items whose name or type holds text (plain, any case), by name.
+-- typeOf(itemID) names an item's type (API.ItemType); without it every type is "".
+function Stock.Search(stock, text, typeOf)
     local want = string.lower(type(text) == "string" and text or "")
     local rows = {}
     for id, item in pairs(stock.items) do
         local lower = string.lower(item.name)
-        if want == "" or string.find(lower, want, 1, true) then
+        local kind = typeOf and typeOf(id)
+        kind = type(kind) == "string" and kind or ""
+        if want == "" or string.find(lower, want, 1, true) or string.find(string.lower(kind), want, 1, true) then
             local holders, parts, total = Stock.Holders(stock, id), {}, 0
             for _, h in ipairs(holders) do
                 parts[#parts + 1] = h.label .. " " .. h.total
@@ -174,7 +177,7 @@ function Stock.Search(stock, text)
             end
             if total > 0 then
                 rows[#rows + 1] = { itemID = id, name = item.name, icon = item.icon, quality = item.quality,
-                    total = total, holders = table.concat(parts, ", "), lower = lower }
+                    type = kind, total = total, holders = table.concat(parts, ", "), lower = lower }
             end
         end
     end

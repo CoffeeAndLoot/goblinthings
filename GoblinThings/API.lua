@@ -1066,6 +1066,21 @@ function API.StockBags()
     return stockSlots(STOCK_BAGS)
 end
 
+-- An item's subtype as the game names it (Herb, Leather, Junk), else its type; nil for neither.
+function API.ItemType(itemID)
+    if not (C_Item and C_Item.GetItemInfoInstant) then
+        return nil
+    end
+    local _, itemType, subType = attempt("GetItemInfoInstant", C_Item.GetItemInfoInstant, itemID)
+    if type(subType) == "string" and subType ~= "" then
+        return subType
+    end
+    if type(itemType) == "string" and itemType ~= "" then
+        return itemType
+    end
+    return nil
+end
+
 -- kind "character" or "account": every bought tab of that bank (the first is the bank itself,
 -- Camelot/BankFrame.lua). Readable only while the bank is open; nil when the game says nothing,
 -- and for the account bank unless the game says it can be viewed.

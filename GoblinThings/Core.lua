@@ -769,7 +769,7 @@ end
 
 -- The Stock tab's rows for the search text.
 function Core.StockRows(text)
-    return Stock.Search(db().stock, text)
+    return Stock.Search(db().stock, text, API.ItemType)
 end
 
 -- ---- /gt ----
