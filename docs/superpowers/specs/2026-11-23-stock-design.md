@@ -211,3 +211,26 @@ return is the surname). So the realm goes everywhere: the record is
 `chars = { ["First Last"] = { bags, bank } }`, a holder is labelled by its full name, and
 `/gt forget` takes the full name or a first name only one character has (two sharing it: "give the
 full name"). The "(Realm)" labels and `<name>-<realm>` above are void.
+
+## Amendment (2026-11-23, the Stock tab as a table; the owner's ask, approved)
+
+The owner, having seen the tab working: "smaller icons, columns showing type and also a scroll bar".
+
+**Approaches.** The type could be stored with each item when the bags are read, or looked up when
+the list is drawn. Looked up (chosen): `C_Item.GetItemInfoInstant` answers at once with the item's
+subtype, so nothing new is saved and items already recorded show their type straight away; stored
+would leave bank items blank until each bank is visited again. The scroll bar could be Blizzard's
+`FauxScrollFrame` or `ScrollBox` (templates, ruled out by the house look) or `Look.Slider` stood
+upright (chosen: the window's own bronze track and gold thumb).
+
+**The design.**
+- One line per item: a 16 px icon, then columns **Name**, **Type**, **Held by**, **Total**, under a
+  gold header row on a header bar (as the group headers on other tabs). About 20 px a row, so about
+  17 rows show.
+- **Type** is the item's subtype as the game names it (Herb, Leather, Cloth, Junk ...), from
+  `API.ItemType(itemID)`; blank when the game says nothing.
+- **Search** matches the name or the type, plain and in any case: "herb" lists every herb (my call).
+- **Held by** is one line, cut with "…" when long; hovering the row shows the full tooltip.
+- **A vertical scroll bar** at the list's right: drag its thumb or use the wheel anywhere on the
+  list; hidden when everything fits.
+- No sorting by column (not asked).
