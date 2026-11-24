@@ -230,8 +230,10 @@ TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinemat
     answer no slots are a nil. `API.HookItemTooltip`
     (`TooltipDataProcessor`, `GameTooltip` and `ItemRefTooltip` only) adds `Stock.Lines` behind the
     `stockTooltips` switch; recording is always on. The Stock tab is the last section; `StockPage`
-    draws its search box and list under the switch (`Window.buildPage` hands it the page) from
-    `Core.StockRows`. `/gt forget <first name | first last>` drops a character. The tab is seen (2026-11-23).
+    draws its search box and a table (icon, Name, Type, Held by, Total; `StockPage.Columns`) with a
+    vertical `Look.Slider` as its scroll bar under the switch (`Window.buildPage` hands it the page)
+    from `Core.StockRows`, which hands `Stock.Search` `API.ItemType` (the game's subtype, looked up
+    at draw, never saved) so a search matches a name or a type. `/gt forget <first name | first last>` drops a character. The tab is seen (2026-11-23).
 
 ## Client facts (verified in game)
 

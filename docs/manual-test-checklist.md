@@ -726,11 +726,17 @@ Every character's goods on the tooltip and in a Stock tab (spec 2026-11-23-stock
       line is there by its first and last name, and a "Total" line under two or more holders.
 - [ ] Account bank: if Forever sells account bank tabs and one is bought, an "Account bank N" line;
       otherwise no such line and no error.
-- [ ] The Stock tab: the "Item counts on tooltips" check, a search box reading "Search", a list of
-      items (icon, white name, gold total, dim holders under it) and the dim line "Open each
-      character's bank once to count it." Typing filters at once, any case; clearing lists all;
-      no match says "Nothing matches."; the mouse wheel scrolls; Escape or Enter leaves the box;
-      hovering a row shows the item's tooltip with the holder lines.
+- [ ] The Stock tab (as a table since 2026-11-23, `/reload` enough): the "Item counts on tooltips"
+      check, a search box reading "Search names or types", a header bar with gold Name / Type /
+      Held by / Total, then one line a row: a small icon, the white name, a dim type (Leather, Herb,
+      Junk ...), dim holders (cut with "..." when long, never into the next row) and a gold total at
+      the right; the dim line "Open each character's bank once to count it." at the foot. Typing
+      filters at once, any case; "herb" lists every herb; clearing lists all; no match says
+      "Nothing matches."; Escape or Enter leaves the box; hovering a row shows the item's tooltip
+      with the holder lines.
+- [ ] The scroll bar: with more items than rows, a thin bronze track with a gold thumb at the
+      list's right; dragging the thumb scrolls, the mouse wheel moves the thumb with it, and typing
+      a search puts it back at the top. With everything fitting, no bar.
 - [ ] Untick "Item counts on tooltips": no lines on any tooltip; the tab's list still fills. Tick
       it again: the lines come back.
 - [ ] The tooltip in combat: hover an item in your bags mid-fight; the lines show, or no lines and

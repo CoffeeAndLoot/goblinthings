@@ -110,8 +110,8 @@ bar addons are not supported.
 
 Every character you log into counts what its bags hold, and its bank once you open a banker
 there. Hover an herb, a leather or a fish anywhere and the tooltip says who holds how many, with a
-total. The Stock tab searches the lot: type part of a name to see each item's total and who holds
-it. Weapons and armour are never counted; the mailbox and guild bank are not read. A character
+total. The Stock tab lists the lot as a table (name, type, who holds it, total) with a scroll bar: type
+part of a name or a type ("herb", "leather") to narrow it. Weapons and armour are never counted; the mailbox and guild bank are not read. A character
 you deleted or renamed: `/gt forget <first name>` (or `<first last>` when two share a first name).
 
 ## Getting started
