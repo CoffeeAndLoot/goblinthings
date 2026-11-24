@@ -2,7 +2,8 @@ local _, ns = ...
 
 -- Every character's goods (spec 2026-11-23-stock-design.md): what each one's bags and bank
 -- hold, and the account bank's, kept in GoblinThingsDB.stock for the whole account. Gear is
--- never recorded. A bank never opened is nil ("not seen"), never an empty table.
+-- never recorded. A bank never opened is nil ("not seen"), never an empty table. A character
+-- is its full "First Last" name: Forever has one realm and names unique across the region.
 -- Pure: test/run.lua loads this file.
 local Stock = {}
 ns.Stock = Stock
@@ -33,18 +34,12 @@ function Stock.Clean(stock)
         stock = {}
     end
     local chars = type(stock.chars) == "table" and stock.chars or {}
-    for realm, names in pairs(chars) do
-        if type(realm) ~= "string" or type(names) ~= "table" then
-            chars[realm] = nil
+    for name, char in pairs(chars) do
+        if type(name) ~= "string" or type(char) ~= "table" then
+            chars[name] = nil
         else
-            for name, char in pairs(names) do
-                if type(name) ~= "string" or type(char) ~= "table" then
-                    names[name] = nil
-                else
-                    char.bags = cleanCounts(char.bags) or {}
-                    char.bank = cleanCounts(char.bank)
-                end
-            end
+            char.bags = cleanCounts(char.bags) or {}
+            char.bank = cleanCounts(char.bank)
         end
     end
     stock.chars = chars
@@ -87,13 +82,12 @@ local function learn(stock, facts)
 end
 
 -- Replaces one place ("bags" or "bank") of one character whole.
-function Stock.PutChar(stock, realm, name, place, counts, facts)
+function Stock.PutChar(stock, name, place, counts, facts)
     if not counts then
         return
     end
-    stock.chars[realm] = stock.chars[realm] or {}
-    local char = stock.chars[realm][name] or { bags = {} }
-    stock.chars[realm][name] = char
+    local char = stock.chars[name] or { bags = {} }
+    stock.chars[name] = char
     char[place] = counts
     learn(stock, facts)
 end
@@ -114,11 +108,9 @@ function Stock.Prune(stock)
             held[id] = true
         end
     end
-    for _, names in pairs(stock.chars) do
-        for _, char in pairs(names) do
-            mark(char.bags)
-            mark(char.bank)
-        end
+    for _, char in pairs(stock.chars) do
+        mark(char.bags)
+        mark(char.bank)
     end
     mark(stock.account)
     for id in pairs(stock.items) do
@@ -128,23 +120,14 @@ function Stock.Prune(stock)
     end
 end
 
-local function label(name, realm, myRealm)
-    if realm == myRealm then
-        return name
-    end
-    return name .. " (" .. realm .. ")"
-end
-
 -- { { label, bags, bank, total } ... }: who holds itemID, largest first.
-function Stock.Holders(stock, itemID, myRealm)
+function Stock.Holders(stock, itemID)
     local out = {}
-    for realm, names in pairs(stock.chars) do
-        for name, char in pairs(names) do
-            local bags = char.bags[itemID] or 0
-            local bank = char.bank and char.bank[itemID] or 0
-            if bags + bank > 0 then
-                out[#out + 1] = { label = label(name, realm, myRealm), bags = bags, bank = bank, total = bags + bank }
-            end
+    for name, char in pairs(stock.chars) do
+        local bags = char.bags[itemID] or 0
+        local bank = char.bank and char.bank[itemID] or 0
+        if bags + bank > 0 then
+            out[#out + 1] = { label = name, bags = bags, bank = bank, total = bags + bank }
         end
     end
     local account = stock.account and stock.account[itemID] or 0
@@ -161,8 +144,8 @@ function Stock.Holders(stock, itemID, myRealm)
 end
 
 -- The tooltip's { { left, right } ... }; a total only under two or more holders.
-function Stock.Lines(stock, itemID, myRealm)
-    local holders, lines, total = Stock.Holders(stock, itemID, myRealm), {}, 0
+function Stock.Lines(stock, itemID)
+    local holders, lines, total = Stock.Holders(stock, itemID), {}, 0
     for _, h in ipairs(holders) do
         local right = tostring(h.total)
         if h.bags > 0 and h.bank > 0 then
@@ -178,13 +161,13 @@ function Stock.Lines(stock, itemID, myRealm)
 end
 
 -- The Stock tab's rows: held items whose name holds text (plain, any case), by name.
-function Stock.Search(stock, text, myRealm)
+function Stock.Search(stock, text)
     local want = string.lower(type(text) == "string" and text or "")
     local rows = {}
     for id, item in pairs(stock.items) do
         local lower = string.lower(item.name)
         if want == "" or string.find(lower, want, 1, true) then
-            local holders, parts, total = Stock.Holders(stock, id, myRealm), {}, 0
+            local holders, parts, total = Stock.Holders(stock, id), {}, 0
             for _, h in ipairs(holders) do
                 parts[#parts + 1] = h.label .. " " .. h.total
                 total = total + h.total
@@ -204,39 +187,36 @@ function Stock.Search(stock, text, myRealm)
     return rows
 end
 
--- The stored key matching want in any case, or nil.
-local function find(t, want)
-    for key in pairs(t) do
-        if string.lower(key) == want then
-            return key
+-- The one character `text` names, in any case: its full name, or a first name only one has.
+-- Its name, or nil and "unknown" / "several".
+local function named(stock, text)
+    local want, firsts = string.lower(text or ""), {}
+    for name in pairs(stock.chars) do
+        local lower = string.lower(name)
+        if lower == want then
+            return name
+        end
+        if string.match(lower, "^(%S+)") == want then
+            firsts[#firsts + 1] = name
         end
     end
-    return nil
+    if #firsts == 1 then
+        return firsts[1]
+    end
+    return nil, #firsts > 1 and "several" or "unknown"
 end
 
--- Removes "name" (on myRealm) or "name-realm"; label, or nil and "self" / "unknown".
-function Stock.Forget(stock, text, myRealm, myName)
-    local name, realm = string.match(string.lower(text or ""), "^([^-]+)-(.+)$")
+-- Removes the character `text` names; its name, or nil and "self" / "several" / "unknown".
+function Stock.Forget(stock, text, me)
+    local name, reason = named(stock, text)
     if not name then
-        name, realm = string.lower(text or ""), string.lower(myRealm)
+        return nil, reason
     end
-    local realmKey = find(stock.chars, realm)
-    if not realmKey then
-        return nil, "unknown"
-    end
-    local nameKey = find(stock.chars[realmKey], name)
-    if not nameKey then
-        return nil, "unknown"
-    end
-    if realmKey == myRealm and nameKey == myName then
+    if name == me then
         return nil, "self"
     end
-    local names = stock.chars[realmKey]
-    names[nameKey] = nil
-    if next(names) == nil then
-        stock.chars[realmKey] = nil
-    end
-    return label(nameKey, realmKey, myRealm)
+    stock.chars[name] = nil
+    return name
 end
 
 return Stock

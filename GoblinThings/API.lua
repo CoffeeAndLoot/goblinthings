@@ -1091,14 +1091,18 @@ function API.StockBank(kind)
     return stockSlots(ids)
 end
 
--- The character playing and its realm, or nil.
+-- The character playing as "First Last", or nil. Forever has one realm (GetRealmName answers
+-- blank, seen 2026-11-23) and names a first name and a surname, unique across the region:
+-- UnitName's second return is the surname (Camelot/NameUtil.lua). The first may carry it already.
 function API.Me()
-    local name = call("UnitName", UnitName, "player")
-    local realm = call("GetRealmName", GetRealmName)
-    if type(name) == "string" and name ~= "" and type(realm) == "string" and realm ~= "" then
-        return name, realm
+    local name, surname = call("UnitName", UnitName, "player")
+    if type(name) ~= "string" or name == "" then
+        return nil
     end
-    return nil
+    if type(surname) == "string" and surname ~= "" and name:sub(-#surname - 1) ~= " " .. surname then
+        return name .. " " .. surname
+    end
+    return name
 end
 
 local function plainNumber(v)

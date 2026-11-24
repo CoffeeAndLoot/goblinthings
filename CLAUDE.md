@@ -217,7 +217,7 @@ TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinemat
     being the same.
 
 12. Stock (2026-11-23): `Stock` (pure) owns `GoblinThingsDB.stock` =
-    `{ chars = { [realm] = { [name] = { bags, bank } } }, account, items }`, counts as
+    `{ chars = { ["First Last"] = { bags, bank } }, account, items }` (no realm: see Client facts), counts as
     `{ [itemID] = n }`; `bank` is nil until that character opens a bank ("not seen", never zero);
     `items` keeps each item's name, icon and quality from its slot, pruned at login. Gear
     (classID 2, 4) is never recorded. `API.StockBags` reads bags 0..5 (no keyring);
@@ -231,9 +231,15 @@ TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinemat
     (`TooltipDataProcessor`, `GameTooltip` and `ItemRefTooltip` only) adds `Stock.Lines` behind the
     `stockTooltips` switch; recording is always on. The Stock tab is the last section; `StockPage`
     draws its search box and list under the switch (`Window.buildPage` hands it the page) from
-    `Core.StockRows`. `/gt forget <name>[-<realm>]` drops a character. Not yet seen in game.
+    `Core.StockRows`. `/gt forget <first name | first last>` drops a character. The tab is seen (2026-11-23).
 
 ## Client facts (verified in game)
+
+- Names (2026-11-23, the owner's `/run print(UnitName("player"), GetRealmName())` read "Coffee"
+  alone): Forever has one realm for everyone and `GetRealmName()` answers blank. A character is a
+  first name and a surname, unique across the region; `UnitName("player")`'s second return is the
+  surname (Blizzard's `Camelot/NameUtil.lua`), so a character is keyed `First Last`, as HealMe
+  (`D:\healme`) does. Never key anything by realm.
 
 - From Goblin Flyout (2026-10-12, build 1.60.1.70338; the merged bars seen working from here
   2026-11-22, the owner's screenshots: the Flyout tab, placed buttons, a bar open): secure

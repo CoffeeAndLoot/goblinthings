@@ -1,4 +1,4 @@
--- luacheck: globals C_Container C_Item C_Bank Enum UnitName GetRealmName TooltipDataProcessor
+-- luacheck: globals C_Container C_Item C_Bank Enum UnitName TooltipDataProcessor
 -- luacheck: globals GameTooltip ItemRefTooltip issecretvalue
 -- The Stock reads against stand-in game calls: which bags and bank tabs are read, what each
 -- slot becomes, and which tooltips reach the hook.
@@ -34,7 +34,7 @@ return function(h)
 
     local function clear()
         C_Container, C_Item, C_Bank, Enum = nil, nil, nil, nil
-        UnitName, GetRealmName, TooltipDataProcessor, GameTooltip, ItemRefTooltip = nil, nil, nil, nil, nil
+        UnitName, TooltipDataProcessor, GameTooltip, ItemRefTooltip = nil, nil, nil, nil
     end
 
     h.describe("API.StockBags", function()
@@ -106,15 +106,31 @@ return function(h)
     end)
 
     h.describe("API.Me", function()
-        h.it("is the name and realm, or nothing when either is blank", function()
-            UnitName = function(unit) return unit == "player" and "Grimbolt" or nil end
-            GetRealmName = function() return "R" end
-            local name, realm = fresh().Me()
-            h.eq(name, "Grimbolt")
-            h.eq(realm, "R")
-            GetRealmName = function() return "" end
+        -- Forever has one realm (GetRealmName answers blank, seen 2026-11-23) and names are a first
+        -- name and a surname, unique across the region: UnitName's second return is the surname
+        -- (Blizzard's Camelot/NameUtil.lua; HealMe's Core.lua keys characters the same way).
+        h.it("is the first name and surname", function()
+            UnitName = function(unit) return unit == "player" and "Coffee" or nil, "Beans" end
+            h.eq(fresh().Me(), "Coffee Beans")
+            clear()
+        end)
+        h.it("does not add a surname the name already carries", function()
+            UnitName = function() return "Coffee Beans", "Beans" end
+            h.eq(fresh().Me(), "Coffee Beans")
+            clear()
+        end)
+        h.it("is the first name alone without a surname", function()
+            for _, surname in ipairs({ "", false }) do
+                UnitName = function() return "Coffee", surname or nil end
+                h.eq(fresh().Me(), "Coffee")
+            end
+            clear()
+        end)
+        h.it("is nothing without a name", function()
+            UnitName = function() return "" end
             h.eq(fresh().Me(), nil)
             clear()
+            h.eq(fresh().Me(), nil)
         end)
     end)
 

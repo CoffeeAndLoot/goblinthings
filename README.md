@@ -112,7 +112,7 @@ Every character you log into counts what its bags hold, and its bank once you op
 there. Hover an herb, a leather or a fish anywhere and the tooltip says who holds how many, with a
 total. The Stock tab searches the lot: type part of a name to see each item's total and who holds
 it. Weapons and armour are never counted; the mailbox and guild bank are not read. A character
-you deleted or renamed: `/gt forget <name>` (or `<name>-<realm>`).
+you deleted or renamed: `/gt forget <first name>` (or `<first last>` when two share a first name).
 
 ## Getting started
 
@@ -125,7 +125,7 @@ Goblin Things.
 | `/gt <kind>` | Puts that flyout button on your cursor, e.g. `/gt potions` (kinds: professions, food, drink, fooddrink, potions, elixirs, bandages, scrolls, travel) |
 | `/gt layout <kind>` | Flips that button's bar between Horizontal and Vertical |
 | `/gt minimap` | Hides or shows the minimap button |
-| `/gt forget <name>` | Drops a deleted or renamed character from the Stock counts (`<name>-<realm>` for another realm) |
+| `/gt forget <name>` | Drops a deleted or renamed character from the Stock counts: its first name, or first and last when two share one |
 | `/gt probe` | Prints what the addon sees; include it in bug reports |
 
 `/gf` and `/goblinflyout` do the same as `/gt`.

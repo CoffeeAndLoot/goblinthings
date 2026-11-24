@@ -201,3 +201,13 @@ key under `/gt`. My call: the Stock tab goes last, after Flyout.
 - The bank counts as closed after any loading screen, and a read where every tab answers no slots
   is no answer: a stale "open" can never wipe a saved bank to empty.
 - A blank item name never replaces a saved one, and a saved icon that is not a file ID or path is dropped.
+
+## Amendment (2026-11-23, first in-game look)
+
+The first build recorded nothing: `GetRealmName()` answers blank on Forever (the owner's `/run`
+printed "Coffee" alone) and a blank realm was read as no answer. Forever has one realm, and a
+character is a first name and a surname unique across the region (`UnitName("player")`'s second
+return is the surname). So the realm goes everywhere: the record is
+`chars = { ["First Last"] = { bags, bank } }`, a holder is labelled by its full name, and
+`/gt forget` takes the full name or a first name only one character has (two sharing it: "give the
+full name"). The "(Realm)" labels and `<name>-<realm>` above are void.

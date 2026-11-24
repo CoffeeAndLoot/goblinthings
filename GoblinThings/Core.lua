@@ -706,22 +706,22 @@ end
 
 -- This character's bags, re-read whole; no answer from the game leaves the old record.
 local function recordBags()
-    local name, realm = API.Me()
+    local name = API.Me()
     if not name then
         return
     end
     local counts, facts = Stock.Count(API.StockBags())
-    Stock.PutChar(db().stock, realm, name, "bags", counts, facts)
+    Stock.PutChar(db().stock, name, "bags", counts, facts)
 end
 
 -- This character's bank and the account bank, only while a bank is open.
 local function recordBank()
-    local name, realm = API.Me()
+    local name = API.Me()
     if not (bankOpen and name) then
         return
     end
     local counts, facts = Stock.Count(API.StockBank("character"))
-    Stock.PutChar(db().stock, realm, name, "bank", counts, facts)
+    Stock.PutChar(db().stock, name, "bank", counts, facts)
     Stock.PutAccount(db().stock, Stock.Count(API.StockBank("account")))
 end
 
@@ -754,11 +754,10 @@ end)
 
 -- Who holds an item, under its tooltip; nothing with the switch off or no one holding it.
 local function stockTooltip(tooltip, itemID)
-    local _, realm = API.Me()
-    if not (realm and Core.Get("stockTooltips")) then
+    if not Core.Get("stockTooltips") then
         return
     end
-    API.AddTooltipLines(tooltip, Stock.Lines(db().stock, itemID, realm), { Look.RGB("gold") }, { Look.RGB("text") })
+    API.AddTooltipLines(tooltip, Stock.Lines(db().stock, itemID), { Look.RGB("gold") }, { Look.RGB("text") })
 end
 
 local function setupStock()
@@ -770,11 +769,7 @@ end
 
 -- The Stock tab's rows for the search text.
 function Core.StockRows(text)
-    local _, realm = API.Me()
-    if not realm then
-        return {}
-    end
-    return Stock.Search(db().stock, text, realm)
+    return Stock.Search(db().stock, text)
 end
 
 -- ---- /gt ----
@@ -803,18 +798,19 @@ end
 
 -- Drops a deleted or renamed character from the stock.
 function commands.forget(rest)
-    local name, realm = API.Me()
-    if rest == "" or not name then
-        say("Which one? /gt forget <name> or <name>-<realm>")
+    if rest == "" then
+        say("Which one? /gt forget <first name> or <first last>")
         return
     end
-    local label, reason = Stock.Forget(db().stock, rest, realm, name)
+    local label, reason = Stock.Forget(db().stock, rest, API.Me())
     if label then
         Stock.Prune(db().stock)
         say("Forgot " .. label .. ".")
         stockRedraw()
     elseif reason == "self" then
         say("That's you; you'd be counted again at once.")
+    elseif reason == "several" then
+        say("More than one " .. rest .. "; give the full name.")
     else
         say("No " .. rest .. " in the stock.")
     end
