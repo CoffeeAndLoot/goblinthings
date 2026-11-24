@@ -172,6 +172,8 @@ function StockPage.Build(core, page, top)
         end
     end, true)
     bar:SetPoint("TOPRIGHT", page, "TOPRIGHT", -L.SIDE, listTop)
+    bar:EnableMouseWheel(true)  -- the bar takes the mouse, so the wheel over it is its own
+    bar:SetScript("OnMouseWheel", scroll)
 
     empty = Look.Text(page, Look.WORDS, 12, "dim")
     empty:SetPoint("TOPLEFT", page, "TOPLEFT", L.SIDE + 4, listTop - 4)

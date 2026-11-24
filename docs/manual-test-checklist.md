@@ -735,8 +735,9 @@ Every character's goods on the tooltip and in a Stock tab (spec 2026-11-23-stock
       "Nothing matches."; Escape or Enter leaves the box; hovering a row shows the item's tooltip
       with the holder lines.
 - [ ] The scroll bar: with more items than rows, a thin bronze track with a gold thumb at the
-      list's right; dragging the thumb scrolls, the mouse wheel moves the thumb with it, and typing
-      a search puts it back at the top. With everything fitting, no bar.
+      list's right; dragging the thumb scrolls, the mouse wheel (over the rows or the bar itself)
+      moves the thumb with it, and typing a search puts it back at the top. With everything
+      fitting, no bar.
 - [ ] Untick "Item counts on tooltips": no lines on any tooltip; the tab's list still fills. Tick
       it again: the lines come back.
 - [ ] The tooltip in combat: hover an item in your bags mid-fight; the lines show, or no lines and
