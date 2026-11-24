@@ -78,6 +78,7 @@ local suites = {
     "test/test_api_map.lua",
     "test/test_api_xp.lua",
     "test/test_api_plates.lua",
+    "test/test_api_stock.lua",
 }
 
 for i = 1, #suites do

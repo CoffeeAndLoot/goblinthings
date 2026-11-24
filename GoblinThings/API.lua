@@ -1031,6 +1031,116 @@ function API.BagItems()
     return items
 end
 
+-- ---- stock (spec 2026-11-23-stock-design.md) ----
+
+-- Enum.BagIndex Backpack (0), Bag_1..Bag_4 (1..4) and ReagentBag (5); the keyring (-1) is not read.
+local STOCK_BAGS = { 0, 1, 2, 3, 4, 5 }
+
+-- One { itemID, count, name, icon, quality, classID } per filled slot of the given bags, read
+-- straight from the slot (no item cache needed); nil when the calls are missing.
+local function stockSlots(bagIDs)
+    if not (C_Container and C_Container.GetContainerNumSlots and C_Container.GetContainerItemInfo
+        and C_Item and C_Item.GetItemInfoInstant) then
+        return nil
+    end
+    local out = {}
+    for _, bag in ipairs(bagIDs) do
+        local slots = attempt("GetContainerNumSlots", C_Container.GetContainerNumSlots, bag)
+        for slot = 1, type(slots) == "number" and slots or 0 do
+            local info = attempt("GetContainerItemInfo", C_Container.GetContainerItemInfo, bag, slot)
+            if type(info) == "table" and type(info.itemID) == "number" then
+                local classID = select(6, attempt("GetItemInfoInstant", C_Item.GetItemInfoInstant, info.itemID))
+                out[#out + 1] = { itemID = info.itemID, count = info.stackCount, name = info.itemName,
+                    icon = info.iconFileID, quality = info.quality, classID = classID }
+            end
+        end
+    end
+    return out
+end
+
+function API.StockBags()
+    return stockSlots(STOCK_BAGS)
+end
+
+-- kind "character" or "account": every bought tab of that bank (the first is the bank itself,
+-- Camelot/BankFrame.lua). Readable only while the bank is open; nil when the game says nothing,
+-- and for the account bank unless the game says it can be viewed.
+function API.StockBank(kind)
+    local types = Enum and Enum.BankType
+    local bankType = types and (kind == "account" and types.Account or types.Character)
+    if bankType == nil or not (C_Bank and C_Bank.FetchPurchasedBankTabData) then
+        return nil
+    end
+    if kind == "account" and call("CanViewBank", C_Bank.CanViewBank, bankType) ~= true then
+        return nil
+    end
+    local tabs = attempt("FetchPurchasedBankTabData", C_Bank.FetchPurchasedBankTabData, bankType)
+    local ids = {}
+    for _, tab in ipairs(type(tabs) == "table" and tabs or {}) do
+        if type(tab) == "table" and type(tab.ID) == "number" then
+            ids[#ids + 1] = tab.ID
+        end
+    end
+    if #ids == 0 then
+        return nil
+    end
+    return stockSlots(ids)
+end
+
+-- The character playing and its realm, or nil.
+function API.Me()
+    local name = call("UnitName", UnitName, "player")
+    local realm = call("GetRealmName", GetRealmName)
+    if type(name) == "string" and name ~= "" and type(realm) == "string" and realm ~= "" then
+        return name, realm
+    end
+    return nil
+end
+
+local function plainNumber(v)
+    return type(v) == "number" and not (issecretvalue and issecretvalue(v))
+end
+
+local tooltipHooked = false
+
+-- fn(tooltip, itemID) after the game fills GameTooltip or ItemRefTooltip with an item;
+-- added once. False when this client has no tooltip processor.
+function API.HookItemTooltip(fn)
+    if tooltipHooked then
+        return true
+    end
+    local kinds = Enum and Enum.TooltipDataType
+    if not (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and kinds and kinds.Item) then
+        return false
+    end
+    attempt("AddTooltipPostCall", TooltipDataProcessor.AddTooltipPostCall, kinds.Item, function(tooltip, data)
+        if tooltip ~= GameTooltip and tooltip ~= ItemRefTooltip then
+            return
+        end
+        local id = type(data) == "table" and data.id or nil
+        if not plainNumber(id) and type(tooltip) == "table" and tooltip.GetItem then
+            local _, link = tooltip:GetItem()
+            id = type(link) == "string" and tonumber(string.match(link, "item:(%d+)")) or nil
+        end
+        if plainNumber(id) then
+            fn(tooltip, id)
+        end
+    end)
+    tooltipHooked = true
+    return true
+end
+
+-- lines { { left, right } ... }, left and right as { r, g, b }.
+function API.AddTooltipLines(tooltip, lines, left, right)
+    if #lines == 0 then
+        return
+    end
+    for _, line in ipairs(lines) do
+        tooltip:AddDoubleLine(line.left, line.right, left[1], left[2], left[3], right[1], right[2], right[3])
+    end
+    tooltip:Show()
+end
+
 local FOOD_SPELL, DRINK_SPELL = 433, 430  -- the spells food and drink cast (seen in game 2026-10-12)
 
 -- The client's own names for the Food and Drink spells, so food and drink are
