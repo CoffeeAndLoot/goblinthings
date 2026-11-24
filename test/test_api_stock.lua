@@ -1,5 +1,5 @@
 -- luacheck: globals C_Container C_Item C_Bank Enum UnitName GetRealmName TooltipDataProcessor
--- luacheck: globals GameTooltip ItemRefTooltip
+-- luacheck: globals GameTooltip ItemRefTooltip issecretvalue
 -- The Stock reads against stand-in game calls: which bags and bank tabs are read, what each
 -- slot becomes, and which tooltips reach the hook.
 return function(h)
@@ -78,6 +78,12 @@ return function(h)
             h.eq(out[1].itemID, 106)
             clear()
         end)
+        h.it("tabs that answer no slots are a closed bank: no answer", function()
+            bank({ [0] = { { ID = 6 }, { ID = 7 } } }, false)
+            C_Container.GetContainerNumSlots = function() return 0 end
+            h.eq(fresh().StockBank("character"), nil)
+            clear()
+        end)
         h.it("no tabs is no answer", function()
             bank({ [0] = {} }, false)
             h.eq(fresh().StockBank("character"), nil)
@@ -148,6 +154,21 @@ return function(h)
             fresh().HookItemTooltip(function(_, id) seen = id end)
             stored(GameTooltip, {})
             h.eq(seen, 2589)
+            clear()
+        end)
+        h.it("a hidden link in combat is no item, not an error", function()
+            Enum = { TooltipDataType = { Item = 0 } }
+            local stored
+            TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) stored = fn end }
+            local secret = "|Hitem:2589::|h[Linen Cloth]|h"
+            GameTooltip = { GetItem = function() return "?", secret end }
+            ItemRefTooltip = {}
+            issecretvalue = function(v) return v == secret end
+            local called = false
+            fresh().HookItemTooltip(function() called = true end)
+            stored(GameTooltip, {})
+            h.eq(called, false)
+            _G.issecretvalue = nil  -- must not leak into the next suite
             clear()
         end)
         h.it("is false without the tooltip processor", function()

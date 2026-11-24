@@ -192,3 +192,12 @@ confirmed that `FetchPurchasedBankTabData(Character)` lists the base bank as its
 (`Camelot/BankFrame.lua`), so reading every tab's `ID` covers the whole bank; that the Quests page
 leaves the Stock list room for about eight rows; and that `forget` clashes with no flyout kind's
 key under `/gt`. My call: the Stock tab goes last, after Flyout.
+
+## Amendment (2026-11-23, after the final review)
+
+- `PLAYERBANKSLOTS_CHANGED` is not heard: it fires once per slot, so a bank sort re-read the bank
+  dozens of times, and the bank's tabs are bags 6 and up, so `BAG_UPDATE_DELAYED` already covers
+  them. The bank is read at `BANKFRAME_OPENED`, `BANK_TABS_CHANGED` and `BAG_UPDATE_DELAYED` while open.
+- The bank counts as closed after any loading screen, and a read where every tab answers no slots
+  is no answer: a stale "open" can never wipe a saved bank to empty.
+- A blank item name never replaces a saved one, and a saved icon that is not a file ID or path is dropped.

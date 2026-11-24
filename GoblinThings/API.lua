@@ -1043,10 +1043,12 @@ local function stockSlots(bagIDs)
         and C_Item and C_Item.GetItemInfoInstant) then
         return nil
     end
-    local out = {}
+    local out, any = {}, false
     for _, bag in ipairs(bagIDs) do
         local slots = attempt("GetContainerNumSlots", C_Container.GetContainerNumSlots, bag)
-        for slot = 1, type(slots) == "number" and slots or 0 do
+        slots = type(slots) == "number" and slots or 0
+        any = any or slots > 0
+        for slot = 1, slots do
             local info = attempt("GetContainerItemInfo", C_Container.GetContainerItemInfo, bag, slot)
             if type(info) == "table" and type(info.itemID) == "number" then
                 local classID = select(6, attempt("GetItemInfoInstant", C_Item.GetItemInfoInstant, info.itemID))
@@ -1055,7 +1057,9 @@ local function stockSlots(bagIDs)
             end
         end
     end
-    return out
+    -- Bags that all answer no slots were not readable (a bank away from its banker): no answer,
+    -- so the saved record stays rather than being wiped to empty.
+    return any and out or nil
 end
 
 function API.StockBags()
@@ -1120,7 +1124,8 @@ function API.HookItemTooltip(fn)
         local id = type(data) == "table" and data.id or nil
         if not plainNumber(id) and type(tooltip) == "table" and tooltip.GetItem then
             local _, link = tooltip:GetItem()
-            id = type(link) == "string" and tonumber(string.match(link, "item:(%d+)")) or nil
+            local readable = type(link) == "string" and not (issecretvalue and issecretvalue(link))
+            id = readable and tonumber(string.match(link, "item:(%d+)")) or nil
         end
         if plainNumber(id) then
             fn(tooltip, id)

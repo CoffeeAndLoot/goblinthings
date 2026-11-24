@@ -51,8 +51,10 @@ function Stock.Clean(stock)
     stock.account = cleanCounts(stock.account)
     local items = type(stock.items) == "table" and stock.items or {}
     for id, item in pairs(items) do
-        if type(id) ~= "number" or type(item) ~= "table" or type(item.name) ~= "string" then
+        if type(id) ~= "number" or type(item) ~= "table" or type(item.name) ~= "string" or item.name == "" then
             items[id] = nil
+        elseif type(item.icon) ~= "number" and type(item.icon) ~= "string" then
+            item.icon = nil  -- SetTexture takes a file ID or a path, nothing else
         end
     end
     stock.items = items
@@ -70,7 +72,7 @@ function Stock.Count(entries)
         local id = e.itemID
         if type(id) == "number" and isCount(e.count) and not Stock.GEAR[e.classID] then
             counts[id] = (counts[id] or 0) + e.count
-            if type(e.name) == "string" then
+            if type(e.name) == "string" and e.name ~= "" then  -- an uncached slot may name nothing
                 facts[id] = { name = e.name, icon = e.icon, quality = e.quality }
             end
         end

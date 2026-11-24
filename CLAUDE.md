@@ -224,8 +224,10 @@ TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinemat
     `API.StockBank("character"|"account")` reads every tab `C_Bank.FetchPurchasedBankTabData` lists
     (the first is the bank itself), the account bank only when `C_Bank.CanViewBank` says so. `Core`
     rewrites a place whole at `PLAYER_ENTERING_WORLD` and `BAG_UPDATE_DELAYED` (bags), and while a
-    bank is open (between `BANKFRAME_OPENED` and `_CLOSED`) at those plus `PLAYERBANKSLOTS_CHANGED`
-    and `BANK_TABS_CHANGED` (bank); a reader's nil keeps the old record. `API.HookItemTooltip`
+    bank is open (between `BANKFRAME_OPENED` and `_CLOSED`, reset at every loading screen) at
+    `BAG_UPDATE_DELAYED` and `BANK_TABS_CHANGED` (bank; its tabs are bags 6+, so the per-slot
+    `PLAYERBANKSLOTS_CHANGED` is not heard); a reader's nil keeps the old record, and bags that all
+    answer no slots are a nil. `API.HookItemTooltip`
     (`TooltipDataProcessor`, `GameTooltip` and `ItemRefTooltip` only) adds `Stock.Lines` behind the
     `stockTooltips` switch; recording is always on. The Stock tab is the last section; `StockPage`
     draws its search box and list under the switch (`Window.buildPage` hands it the page) from

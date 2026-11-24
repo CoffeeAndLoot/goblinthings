@@ -712,7 +712,6 @@ local function recordBags()
     end
     local counts, facts = Stock.Count(API.StockBags())
     Stock.PutChar(db().stock, realm, name, "bags", counts, facts)
-    stockRedraw()
 end
 
 -- This character's bank and the account bank, only while a bank is open.
@@ -724,29 +723,33 @@ local function recordBank()
     local counts, facts = Stock.Count(API.StockBank("character"))
     Stock.PutChar(db().stock, realm, name, "bank", counts, facts)
     Stock.PutAccount(db().stock, Stock.Count(API.StockBank("account")))
-    stockRedraw()
 end
 
+-- A loading screen leaves every bank: a missed BANKFRAME_CLOSED must not keep the bank "open".
 API.OnEvents({ "PLAYER_ENTERING_WORLD" }, function()
+    bankOpen = false
     guard("Stock", recordBags)
+    guard("Stock", stockRedraw)
 end)
 
+-- The bank's tabs are bags (6 and up), so this one event covers bags and bank alike; the
+-- per-slot PLAYERBANKSLOTS_CHANGED is not heard, so a bank sort is one read, not dozens.
 API.OnEvents({ "BAG_UPDATE_DELAYED" }, function()
     guard("Stock", recordBags)
     guard("Stock", recordBank)
+    guard("Stock", stockRedraw)
 end)
 
-API.OnEvents({ "BANKFRAME_OPENED" }, function()
-    bankOpen = true
+API.OnEvents({ "BANKFRAME_OPENED", "BANK_TABS_CHANGED" }, function(event)
+    if event == "BANKFRAME_OPENED" then
+        bankOpen = true
+    end
     guard("Stock", recordBank)
+    guard("Stock", stockRedraw)
 end)
 
 API.OnEvents({ "BANKFRAME_CLOSED" }, function()
     bankOpen = false
-end)
-
-API.OnEvents({ "PLAYERBANKSLOTS_CHANGED", "BANK_TABS_CHANGED" }, function()
-    guard("Stock", recordBank)
 end)
 
 -- Who holds an item, under its tooltip; nothing with the switch off or no one holding it.
@@ -760,7 +763,7 @@ end
 
 local function setupStock()
     Stock.Prune(db().stock)
-    API.HookItemTooltip(function(tooltip, itemID)
+    API.HookItemTooltip(function(tooltip, itemID)  -- added once a session
         guard("Stock tooltip", stockTooltip, tooltip, itemID)
     end)
 end
