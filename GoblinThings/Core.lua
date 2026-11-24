@@ -11,6 +11,7 @@ local API, Accept, Camera, Cinematics, Decline, Features, Hands, Loot, MapReadou
 local Kills, KillsReadout, MapEntrances = ns.Kills, ns.KillsReadout, ns.MapEntrances
 local QuestPlates, PlateMarks = ns.QuestPlates, ns.PlateMarks
 local Bar, Kinds, Macro, Professions = ns.Bar, ns.Kinds, ns.Macro, ns.Professions
+local Look, Stock = ns.Look, ns.Stock
 local Core = {}
 ns.Core = Core
 
@@ -693,11 +694,91 @@ API.OnEvents({ "CHAT_MSG_COMBAT_XP_GAIN" }, function(event, text)
     redrawKills()
 end)
 
+-- ---- stock (spec 2026-11-23-stock-design.md) ----
+
+local bankOpen = false  -- a bank's slots are readable only between BANKFRAME_OPENED and _CLOSED
+
+local function stockRedraw()
+    if Window.Shown() and db().tab == ns.StockPage.SECTION then
+        Window.Refresh(Core)
+    end
+end
+
+-- This character's bags, re-read whole; no answer from the game leaves the old record.
+local function recordBags()
+    local name, realm = API.Me()
+    if not name then
+        return
+    end
+    local counts, facts = Stock.Count(API.StockBags())
+    Stock.PutChar(db().stock, realm, name, "bags", counts, facts)
+    stockRedraw()
+end
+
+-- This character's bank and the account bank, only while a bank is open.
+local function recordBank()
+    local name, realm = API.Me()
+    if not (bankOpen and name) then
+        return
+    end
+    local counts, facts = Stock.Count(API.StockBank("character"))
+    Stock.PutChar(db().stock, realm, name, "bank", counts, facts)
+    Stock.PutAccount(db().stock, Stock.Count(API.StockBank("account")))
+    stockRedraw()
+end
+
+API.OnEvents({ "PLAYER_ENTERING_WORLD" }, function()
+    guard("Stock", recordBags)
+end)
+
+API.OnEvents({ "BAG_UPDATE_DELAYED" }, function()
+    guard("Stock", recordBags)
+    guard("Stock", recordBank)
+end)
+
+API.OnEvents({ "BANKFRAME_OPENED" }, function()
+    bankOpen = true
+    guard("Stock", recordBank)
+end)
+
+API.OnEvents({ "BANKFRAME_CLOSED" }, function()
+    bankOpen = false
+end)
+
+API.OnEvents({ "PLAYERBANKSLOTS_CHANGED", "BANK_TABS_CHANGED" }, function()
+    guard("Stock", recordBank)
+end)
+
+-- Who holds an item, under its tooltip; nothing with the switch off or no one holding it.
+local function stockTooltip(tooltip, itemID)
+    local _, realm = API.Me()
+    if not (realm and Core.Get("stockTooltips")) then
+        return
+    end
+    API.AddTooltipLines(tooltip, Stock.Lines(db().stock, itemID, realm), { Look.RGB("gold") }, { Look.RGB("text") })
+end
+
+local function setupStock()
+    Stock.Prune(db().stock)
+    API.HookItemTooltip(function(tooltip, itemID)
+        guard("Stock tooltip", stockTooltip, tooltip, itemID)
+    end)
+end
+
+-- The Stock tab's rows for the search text.
+function Core.StockRows(text)
+    local _, realm = API.Me()
+    if not realm then
+        return {}
+    end
+    return Stock.Search(db().stock, text, realm)
+end
+
 -- ---- /gt ----
 
 -- /gt <word> [rest] -> handler(rest)
 local commands = {}
-local HELP = "Commands: /gt, /gt <kind>, /gt layout <kind>, /gt minimap, /gt probe. Kinds: "
+local HELP = "Commands: /gt, /gt <kind>, /gt layout <kind>, /gt minimap, /gt forget <name>, /gt probe. Kinds: "
     .. table.concat(Kinds.KEYS, ", ") .. "."
 
 commands[""] = function()
@@ -715,6 +796,25 @@ function commands.layout(rest)
     local other = Core.Layout(kind.key) == "vertical" and "horizontal" or "vertical"
     Core.Set(kind.feature, other)
     say(kind.label .. " layout: " .. Features.LAYOUT_LABELS[Core.Layout(kind.key)] .. ".")
+end
+
+-- Drops a deleted or renamed character from the stock.
+function commands.forget(rest)
+    local name, realm = API.Me()
+    if rest == "" or not name then
+        say("Which one? /gt forget <name> or <name>-<realm>")
+        return
+    end
+    local label, reason = Stock.Forget(db().stock, rest, realm, name)
+    if label then
+        Stock.Prune(db().stock)
+        say("Forgot " .. label .. ".")
+        stockRedraw()
+    elseif reason == "self" then
+        say("That's you; you'd be counted again at once.")
+    else
+        say("No " .. rest .. " in the stock.")
+    end
 end
 
 function commands.minimap()
@@ -920,6 +1020,7 @@ API.OnEvents({ "PLAYER_LOGIN" }, function()
         MapReadout.Create(Core)
         MapEntrances.Create(Core)
         applyTrackerSort()
+        setupStock()
     end)
 end)
 

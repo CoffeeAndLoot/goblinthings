@@ -29,6 +29,8 @@ per switch. Docs:
 
 - `docs/superpowers/specs/2026-11-22-flyout-merge-design.md`: Goblin Flyout folded in, as the Flyout
   tab (its plan is `docs/superpowers/plans/2026-11-22-flyout-merge.md`).
+- `docs/superpowers/specs/2026-11-23-stock-design.md`: every character's goods on item tooltips and
+  in a Stock tab (its plan is `docs/superpowers/plans/2026-11-23-stock.md`).
 
 Goblin Flyout (`D:\GoblinFlyout`, retired 2026-11-22: its nine flyout buttons live here now, its
 frame and macro names kept so placed buttons keep working) was the sibling; the quest and vendor
@@ -114,7 +116,7 @@ rules came from GoblinQuest (`D:\goblinquest`, shelved).
 
 ## How it fits together
 
-TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinematics, Decline, Accept, Loot, TrackerSort, MapData, MapInfo, MapPins, Kills, QuestPlates, Professions, Items, Travel, Macro, Bar, Look, Options, Window, MinimapButton, MapReadout, MapEntrances, KillsReadout, PlateMarks, Core`
+TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinematics, Decline, Accept, Loot, TrackerSort, MapData, MapInfo, MapPins, Kills, QuestPlates, Stock, Professions, Items, Travel, Macro, Bar, Look, Options, Window, StockPage, MinimapButton, MapReadout, MapEntrances, KillsReadout, PlateMarks, Core`
 (`Kinds` before `Features`: the Flyout rows are built from it).
 
 1. `Features.LIST` is every switch as data: key, label, section (its tab), optional group (a
@@ -213,6 +215,21 @@ TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinemat
     enabled** (`API.AddOnLoaded`), none of that is made and one line says to disable it: both
     addons would own the same frame names and `/gf`; the window's icons still work, the macros
     being the same.
+
+12. Stock (2026-11-23): `Stock` (pure) owns `GoblinThingsDB.stock` =
+    `{ chars = { [realm] = { [name] = { bags, bank } } }, account, items }`, counts as
+    `{ [itemID] = n }`; `bank` is nil until that character opens a bank ("not seen", never zero);
+    `items` keeps each item's name, icon and quality from its slot, pruned at login. Gear
+    (classID 2, 4) is never recorded. `API.StockBags` reads bags 0..5 (no keyring);
+    `API.StockBank("character"|"account")` reads every tab `C_Bank.FetchPurchasedBankTabData` lists
+    (the first is the bank itself), the account bank only when `C_Bank.CanViewBank` says so. `Core`
+    rewrites a place whole at `PLAYER_ENTERING_WORLD` and `BAG_UPDATE_DELAYED` (bags), and while a
+    bank is open (between `BANKFRAME_OPENED` and `_CLOSED`) at those plus `PLAYERBANKSLOTS_CHANGED`
+    and `BANK_TABS_CHANGED` (bank); a reader's nil keeps the old record. `API.HookItemTooltip`
+    (`TooltipDataProcessor`, `GameTooltip` and `ItemRefTooltip` only) adds `Stock.Lines` behind the
+    `stockTooltips` switch; recording is always on. The Stock tab is the last section; `StockPage`
+    draws its search box and list under the switch (`Window.buildPage` hands it the page) from
+    `Core.StockRows`. `/gt forget <name>[-<realm>]` drops a character. Not yet seen in game.
 
 ## Client facts (verified in game)
 

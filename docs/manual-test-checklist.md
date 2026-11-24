@@ -654,7 +654,7 @@ line here is new until seen from Goblin Things. All seen 2026-11-22 (the owner: 
       `/gf` still opens Flyout's window.
 - [x] Disable Goblin Flyout, `/reload` (remove its junction later): no yield line; a button Flyout
       placed opens its bar from Goblin Things; `/gf` and `/goblinflyout` open the Goblin Things window.
-- [x] The window shows ten tabs (… XP, Flyout), every name fully visible at 843 wide; every other
+- [x] The window shows ten tabs (… XP, Flyout), every name fully visible at 843 wide (since eleven at 924: see Stock); every other
       tab's rows still read in full; the window fits on screen. (2026-11-22, the owner's screenshot)
 - [x] The Flyout tab: nine rows, Professions, Food, Drink, Food & Drink, Potions, Elixirs, Bandages,
       Scrolls, Travel, each with its icon (book, food, drink, fork and knife, potion, elixir,
@@ -704,3 +704,35 @@ line here is new until seen from Goblin Things. All seen 2026-11-22 (the owner: 
       and drink spell names, every bag consumable with subclass, spell and kinds, each kind's macro
       and slot count, "secure snippets work; Goblin Flyout is not loaded", "travel -> 6948
       Hearthstone, 18960 Teleport: Moonglade", and no "threw:".
+
+## Stock (2026-11-23)
+
+Every character's goods on the tooltip and in a Stock tab (spec 2026-11-23-stock-design.md).
+
+- [ ] **Full client restart** first (Stock and StockPage are new in the TOC). No Lua error on login.
+- [ ] The window shows eleven tabs (… Flyout, Stock), every name fully visible at 924 wide; the
+      window fits on screen.
+- [ ] Bags: hover Light Leather (or any herb, ore, cloth or fish) in your bags: a gold name and a
+      white count under the tooltip. Loot more, move a stack, sell one: the count follows. A sword
+      or a piece of armour gets no lines.
+- [ ] Bank: open a banker; a stack in the bank shows as "<you> N (bags a, bank b)" when you hold
+      some in both. Move a stack between bags and bank while it is open: the split follows. Close
+      the bank: the bank count stays. Say whether the bank counted the moment it opened or only
+      after a change (the design reads it either way).
+- [ ] A second character: log out fully, log into an alt, hover the same item: the first character's
+      line is there, and a "Total" line under two or more holders. A character on another realm
+      reads "Name (Realm)".
+- [ ] Account bank: if Forever sells account bank tabs and one is bought, an "Account bank N" line;
+      otherwise no such line and no error.
+- [ ] The Stock tab: the "Item counts on tooltips" check, a search box reading "Search", a list of
+      items (icon, white name, gold total, dim holders under it) and the dim line "Open each
+      character's bank once to count it." Typing filters at once, any case; clearing lists all;
+      no match says "Nothing matches."; the mouse wheel scrolls; Escape or Enter leaves the box;
+      hovering a row shows the item's tooltip with the holder lines.
+- [ ] Untick "Item counts on tooltips": no lines on any tooltip; the tab's list still fills. Tick
+      it again: the lines come back.
+- [ ] The tooltip in combat: hover an item in your bags mid-fight; the lines show, or no lines and
+      no error (say which).
+- [ ] `/gt forget <alt>` says "Forgot <Alt>." and its lines go; `/gt forget <you>` says "That's
+      you; you'd be counted again at once."; `/gt forget nobody` says "No nobody in the stock.";
+      `/gt forget` alone asks "Which one?".

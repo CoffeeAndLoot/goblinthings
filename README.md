@@ -55,6 +55,7 @@ and forget them. Goblin Flyout's action bar buttons live here too (since 2026-11
 | | Bandages | Your bandages. **Works in combat** | Horizontal |
 | | Scrolls | Your scrolls. **Works in combat** | Horizontal |
 | | Travel | Your Hearthstone, Teleport: Moonglade, Astral Recall, and a mage's teleports and portals | Horizontal |
+| Stock | Item counts on tooltips | Who on your account holds an item, and how many: each character's bags and bank, and the account bank. Gear is not counted | On |
 
 Hold **Shift** while talking to an NPC, a vendor or a trainer to skip everything that visit. Hold it on a
 corpse to get the normal loot window. Everything else is one click in the window.
@@ -105,6 +106,14 @@ bar addons are not supported.
 
 ![The Professions bar open above its Prof button, its tooltip showing Skinning 144/225](https://raw.githubusercontent.com/CoffeeAndLoot/goblinthings/master/images/flyout-professions.png)
 
+## Stock
+
+Every character you log into counts what its bags hold, and its bank once you open a banker
+there. Hover an herb, a leather or a fish anywhere and the tooltip says who holds how many, with a
+total. The Stock tab searches the lot: type part of a name to see each item's total and who holds
+it. Weapons and armour are never counted; the mailbox and guild bank are not read. A character
+you deleted or renamed: `/gt forget <name>` (or `<name>-<realm>`).
+
 ## Getting started
 
 Click the goblin on the minimap, or type `/gt`. The window also opens from Esc > Options > AddOns >
@@ -116,6 +125,7 @@ Goblin Things.
 | `/gt <kind>` | Puts that flyout button on your cursor, e.g. `/gt potions` (kinds: professions, food, drink, fooddrink, potions, elixirs, bandages, scrolls, travel) |
 | `/gt layout <kind>` | Flips that button's bar between Horizontal and Vertical |
 | `/gt minimap` | Hides or shows the minimap button |
+| `/gt forget <name>` | Drops a deleted or renamed character from the Stock counts (`<name>-<realm>` for another realm) |
 | `/gt probe` | Prints what the addon sees; include it in bug reports |
 
 `/gf` and `/goblinflyout` do the same as `/gt`.
