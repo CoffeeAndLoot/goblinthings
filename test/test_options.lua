@@ -31,6 +31,15 @@ return function(h, loaded)
             h.eq(db.features.cinematics, "all")
             h.eq(db.features.autoRepair, true)
         end)
+        h.it("the stock record starts empty and a saved one is kept", function()
+            local db = Options.Init(nil)
+            h.eq(next(db.stock.chars), nil)
+            h.eq(next(db.stock.items), nil)
+            h.eq(db.stock.account, nil)
+            local stock = { chars = { R = { A = { bags = { [2318] = 4 } } } }, items = {} }
+            h.eq(Options.Init({ stock = stock }).stock, stock)
+            h.eq(stock.chars.R.A.bags[2318], 4)
+        end)
         h.it("a kills setting the window could not have written falls back to its default", function()
             local f = Options.Init({ features = { killsCorner = "middle", killsSize = 500, killsFont = "skurri",
                 killsAlpha = 0, killsX = 40 } }).features

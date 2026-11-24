@@ -53,6 +53,7 @@ function Options.Init(db)
         angle = type(minimap.angle) == "number" and minimap.angle or Options.DEFAULT_ANGLE,
         hide = minimap.hide == true,  -- shown unless hidden on purpose
     }
+    db.stock = ns.Stock.Clean(db.stock)  -- every character's goods (Stock.lua)
     if not Options.IsTab(db.tab) then
         db.tab = ns.Features.Sections()[1].name  -- the window opens on the last tab used
     end

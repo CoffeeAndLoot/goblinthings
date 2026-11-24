@@ -25,6 +25,7 @@ MapInfo.lua
 MapPins.lua
 Kills.lua
 QuestPlates.lua
+Stock.lua
 Professions.lua
 Items.lua
 Travel.lua
