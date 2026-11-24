@@ -13,7 +13,7 @@ local Window = {}
 ns.Window = Window
 
 Window.NAME = "GoblinThingsWindow"  -- UISpecialFrames closes frames by name on Escape
-Window.WIDTH = 843  -- ten tabs at 82px each, so every tab name fits
+Window.WIDTH = 924  -- eleven tabs at 82px each, so every tab name fits
 Window.HOME = { "CENTER", "CENTER", 0, 40 }  -- where it opens until dragged
 Window.LAYOUT = {
     TOP_EDGE = 3, HEADER = 30, PAD = 16, CLOSE = 22, TAB_H = 26, WELL_PAD = 4, GROUP = 26, ROW = 40,
@@ -246,6 +246,9 @@ local function buildPage(core, section, top, height)
     if section.note then
         note(page, section.note, y)
     end
+    if section.name == ns.StockPage.SECTION then
+        ns.StockPage.Build(core, page, y)  -- the search and the list under its switch
+    end
     return page
 end
 
@@ -315,6 +318,9 @@ function Window.Refresh(core)
     end
     for name, page in pairs(pages) do
         page:SetShown(name == open)
+    end
+    if open == ns.StockPage.SECTION then
+        ns.StockPage.Refresh(core)
     end
     minimapCheck.SetOn(core.MinimapShown())
     for key, c in pairs(controls) do

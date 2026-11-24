@@ -17,8 +17,8 @@ return function(h, loaded)
     end)
 
     h.describe("Window.WIDTH", function()
-        h.it("is wide enough for ten tabs at 82 px", function()
-            h.eq(math.floor((Window.WIDTH - 2 * L.PAD + 9) / 10), 82)
+        h.it("is wide enough for eleven tabs at 82 px", function()
+            h.eq(math.floor((Window.WIDTH - 2 * L.PAD + 10) / 11), 82)
         end)
     end)
 

@@ -130,6 +130,11 @@ for _, kind in ipairs(ns.Kinds.LIST) do
         labels = Features.LAYOUT_LABELS }
 end
 
+-- Every character's goods (spec 2026-11-23-stock-design.md): the tab's one switch; under it
+-- StockPage draws the search and the list. Recording is always on: the search needs it.
+Features.LIST[#Features.LIST + 1] = { key = "stockTooltips", label = "Item counts on tooltips", section = "Stock",
+    control = "check", default = true }
+
 -- A dim line at the foot of a section's tab.
 Features.NOTES = {
     XP = "Kills like your last ten; hidden until your first kill",

@@ -34,6 +34,7 @@ Bar.lua
 Look.lua
 Options.lua
 Window.lua
+StockPage.lua
 MinimapButton.lua
 MapReadout.lua
 MapEntrances.lua

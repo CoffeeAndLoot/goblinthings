@@ -16,7 +16,7 @@ return function(h, loaded)
                 .. "cameraDistance cinematics mapInfo mapHerbs mapOre mapFish mapSkins mapEntrances mapFade trackAll "
                 .. "killsLeft killsCorner killsX killsY killsAlpha killsSize killsFont "
                 .. "flyoutProfessions flyoutFood flyoutDrink flyoutFooddrink flyoutPotions flyoutElixirs "
-                .. "flyoutBandages flyoutScrolls flyoutTravel")
+                .. "flyoutBandages flyoutScrolls flyoutTravel stockTooltips")
         end)
         h.it("Kills to level is off by default, top left, 30% and Friz", function()
             h.eq(Features.ByKey("killsLeft").default, false)
@@ -213,6 +213,11 @@ return function(h, loaded)
             h.falsy(Features.Valid(f, "diagonal"))
             h.falsy(Features.Valid(f, true))
         end)
+        h.it("the Stock tab's one switch: item counts on tooltips, on to start", function()
+            local f = Features.ByKey("stockTooltips")
+            h.eq(f.label .. " / " .. f.section .. " / " .. f.control, "Item counts on tooltips / Stock / check")
+            h.eq(f.default, true)
+        end)
         h.it("no feature is never valid", function()
             h.falsy(Features.Valid(nil, true))
         end)
@@ -225,8 +230,8 @@ return function(h, loaded)
                 names[#names + 1] = s.name
                 counts[#counts + 1] = #s.features
             end
-            h.eq(table.concat(names, " "), "Quests Vendors Loot Social Combat Camera Cinematics Map XP Flyout")
-            h.eq(table.concat(counts, " "), "11 3 4 6 7 1 1 8 7 9")
+            h.eq(table.concat(names, " "), "Quests Vendors Loot Social Combat Camera Cinematics Map XP Flyout Stock")
+            h.eq(table.concat(counts, " "), "11 3 4 6 7 1 1 8 7 9 1")
         end)
         h.it("a section carries its note; the others have none", function()
             local sections = Features.Sections()
