@@ -456,14 +456,19 @@ function API.PlayerMap()
     return (type(map) == "number" and map ~= 0) and map or nil
 end
 
--- fn on the next frame, after Blizzard's own handler for the same event has
--- shown its frame; at once if the client has no timer.
-function API.Later(fn)
+-- fn after `seconds`; at once if the client has no timer.
+function API.After(seconds, fn)
     if C_Timer and C_Timer.After then
-        call("C_Timer.After", C_Timer.After, 0, fn)
+        call("C_Timer.After", C_Timer.After, seconds, fn)
     else
         fn()
     end
+end
+
+-- fn on the next frame, after Blizzard's own handler for the same event has
+-- shown its frame; at once if the client has no timer.
+function API.Later(fn)
+    API.After(0, fn)
 end
 
 -- ---- quest tracker (spec 2026-10-13-tracker-sort-and-tabs-design.md) ----

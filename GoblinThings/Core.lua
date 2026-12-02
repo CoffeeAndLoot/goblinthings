@@ -616,14 +616,20 @@ end)
 -- undone after it, while the switch is ticked.
 -- A bag direction chosen in the window, given back to the game, which does not keep it.
 -- Setting it as the world loads did not stick (seen 2026-11-15), so it is checked again at
--- every bag change and set only where the game's differs.
-local function applyBags()
+-- every bag change and set only where the game's differs. But a bag change comes after an item
+-- lands, so loot taken after login before any bag change could land the wrong way (seen in Bag
+-- Wrangler, 2026-12-01). So it is also set outright (`always`: the game's read is not trusted
+-- then) at each loading screen, 2 and 10 seconds after it, and just before loot is taken.
+local function applyBags(always)
     local changed = false
     for _, feature in ipairs(Features.LIST) do
         local value = feature.bag and db().features[feature.key]
-        if type(value) == "boolean" and API.BagDirection(feature.bag) ~= value then
-            API.SetBagDirection(feature.bag, value)
-            changed = true
+        if type(value) == "boolean" then
+            local differs = API.BagDirection(feature.bag) ~= value
+            if always or differs then
+                API.SetBagDirection(feature.bag, value)
+            end
+            changed = changed or differs
         end
     end
     if changed then
@@ -631,8 +637,18 @@ local function applyBags()
     end
 end
 
-API.OnEvents({ "PLAYER_ENTERING_WORLD", "BAG_UPDATE_DELAYED" }, function()
-    guard("Bags", applyBags)
+API.OnEvents({ "PLAYER_ENTERING_WORLD" }, function()
+    guard("Bags", applyBags, true)
+    API.After(2, function() guard("Bags", applyBags, true) end)
+    API.After(10, function() guard("Bags", applyBags, true) end)
+end)
+
+API.OnEvents({ "LOOT_READY" }, function()
+    guard("Bags", applyBags, true)
+end)
+
+API.OnEvents({ "BAG_UPDATE_DELAYED" }, function()
+    guard("Bags", applyBags, false)
 end)
 
 API.OnEvents({ "PLAYER_ENTERING_WORLD" }, function()

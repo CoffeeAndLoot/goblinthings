@@ -746,3 +746,16 @@ Every character's goods on the tooltip and in a Stock tab (spec 2026-11-23-stock
       sharing a first name: "More than one ...; give the full name.", and the full name works);
       `/gt forget <you>` says "That's you; you'd be counted again at once."; `/gt forget nobody` says "No nobody in the stock.";
       `/gt forget` alone asks "Which one?".
+
+## Bag directions before the first loot (2026-12-01)
+
+Ported from Bag Wrangler: loot taken after login, before any bag was opened, could land the wrong
+way, since the bag-change check comes after an item lands. A chosen bag direction is now also set
+outright at each loading screen, 2 and 10 seconds after it, and just before loot is taken
+(`LOOT_READY`). A `/reload` is enough (no new file).
+
+- [ ] Tick New items fill bags left to right, log out fully and back in, and **without opening any
+      bag** kill and loot a mob: it lands at the ticked end. Same after a `/reload`. If not, send
+      `/gt probe`'s bags line.
+- [ ] Loot several mobs in a row: no "Bags error" line in chat, and the window's two bag boxes
+      keep your choice.
