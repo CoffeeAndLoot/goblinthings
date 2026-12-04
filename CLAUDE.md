@@ -190,7 +190,9 @@ TOC load order is `API, Kinds, Features, Hands, Vendor, Trainer, Camera, Cinemat
    their own. Seen in game 2026-11-21 (the owner's
    screenshot, a Gordunni Mage-Lord marked "1"): Forever types the objective lines, so the marks
    draw. Later that day a Feral Scar Yeti read "! 5": the figures come through, and the
-   mark sits over the name.
+   mark sits over the name. A unit tooltip line's `completed` can be a secret boolean (2026-12-04, the
+  owner's screenshot of the error a `==` on it raised): ask `issecretvalue` before comparing any
+  tooltip field; a secret flag is unknown, so a figure-less objective then goes unmarked.
 10. The flyout buttons (Goblin Flyout, folded in 2026-11-22): `Kinds.LIST` is the nine kinds as
     data (key, label, macro short name, icon, source `professions` / `bags` / `travel`, `secure`,
     `accepts(item, names)`, optional `group`, derived `toggle`, `empty` and `feature`). `Features`
