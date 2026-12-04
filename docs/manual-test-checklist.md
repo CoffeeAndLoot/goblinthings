@@ -639,10 +639,11 @@ the mob's tooltip data; Forever has not yet been seen to type those lines, so th
 - [ ] Untick the switch mid-fight: every mark goes at once. Tick it: they come back.
 - [ ] `/gt probe` prints "quest marks: N plate(s) known, M marked" with sensible counts and no
       "threw:" for GetNamePlateForUnit, UnitIsRelatedToActiveQuest or C_TooltipInfo.GetUnit.
-- [ ] Secret finished flag (2026-12-04: "Quest marks error: API.lua:1331: attempt to compare field
+- [x] Secret finished flag (2026-12-04: "Quest marks error: API.lua:1331: attempt to compare field
       'completed' (a secret boolean value...)"). `/reload`, then go where it struck (in combat,
       among quest mobs): no "Quest marks error" line. A mob whose tooltip line has figures keeps
       its number; a figure-less one may go unmarked while the game keeps its flag secret.
+      (seen 2026-12-04, the owner: "no more error")
 
 ## Goblin Flyout folded in (2026-11-22)
 
