@@ -766,10 +766,16 @@ function API.CanEarnXP()
     return true
 end
 
+-- Whether the game marks a value secret (SecureTypes.lua's issecretvalue): a
+-- secret may not be compared, so ask before any `==`.
+local function secret(v)
+    return call("issecretvalue", issecretvalue, v) == true
+end
+
 -- text when it is a string the addon may read; nil for a secret value (asked
--- first: SecureTypes.lua's issecretvalue) or anything else.
+-- first) or anything else.
 function API.Readable(text)
-    if call("issecretvalue", issecretvalue, text) then
+    if secret(text) then
         return nil
     end
     return str(text)
@@ -1300,7 +1306,7 @@ end
 -- line is "other" without it.
 local function lineKind(lineType)
     local types = Enum and Enum.TooltipDataLineType
-    if type(types) ~= "table" then
+    if type(types) ~= "table" or secret(lineType) then
         return "other"
     end
     if lineType == types.QuestObjective then
@@ -1312,7 +1318,10 @@ local function lineKind(lineType)
 end
 
 -- The unit's tooltip lines as QuestPlates.Remaining reads them:
--- { kind, text, completed }, text nil when secret. nil when the game says the
+-- { kind, text, completed }, text and completed nil when secret (the game
+-- hands a secret finished flag in some places: seen 2026-12-04, the owner's
+-- screenshot of the error a compare raised), the kind "other" for a secret
+-- type. nil when the game says the
 -- unit is no active quest's (C_QuestLog.UnitIsRelatedToActiveQuest), or gives
 -- no tooltip data (C_TooltipInfo.GetUnit); an unknown answer to the first
 -- still asks the second.
@@ -1327,8 +1336,12 @@ function API.UnitQuestLines(unit)
     local out = {}
     for _, line in ipairs(data.lines) do
         if type(line) == "table" then
+            local completed
+            if not secret(line.completed) then
+                completed = line.completed == true
+            end
             out[#out + 1] = { kind = lineKind(line.type), text = API.Readable(line.leftText),
-                completed = line.completed == true }
+                completed = completed }
         end
     end
     return out

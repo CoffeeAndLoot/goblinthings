@@ -60,6 +60,18 @@ return function(h)
             h.eq(lines[4].text, nil)
             h.eq(lines[4].completed, true)
         end)
+        h.it("never compares a secret type or finished flag: it is unknown", function()
+            game(true, {
+                { type = "hidden", leftText = "Boars: 1/3", completed = false },
+                { type = 8, leftText = "Boars: 1/3", completed = "hidden" },
+                { type = 8, leftText = "Boars: 1/3" },
+            })
+            local lines = fresh().UnitQuestLines("nameplate3")
+            h.eq(lines[1].kind, "other")
+            h.eq(lines[2].kind .. " " .. lines[2].text, "objective Boars: 1/3")
+            h.eq(lines[2].completed, nil)
+            h.eq(lines[3].completed, false)
+        end)
         h.it("does not read the tooltip of a unit the game says is no quest's", function()
             game(false, { { type = 8, leftText = "Boars: 1/3" } })
             C_TooltipInfo.GetUnit = function() error("asked") end

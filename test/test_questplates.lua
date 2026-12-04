@@ -27,6 +27,11 @@ return function(h, loaded)
             h.eq(QuestPlates.Remaining({ objective(nil, false) }), 1)  -- a secret text is unreadable
             h.eq(QuestPlates.Remaining({ objective(nil, true) }), nil)
         end)
+        h.it("counts nothing when the game will not say whether it is finished", function()
+            h.eq(QuestPlates.Remaining({ objective(nil, nil) }), nil)         -- secret text and flag
+            h.eq(QuestPlates.Remaining({ objective("Slay Hogger", nil) }), nil)
+            h.eq(QuestPlates.Remaining({ objective("Boars: 1/3", nil) }), 2)  -- the figures still tell
+        end)
         h.it("never counts a title or any other line", function()
             h.eq(QuestPlates.Remaining({ { kind = "title", text = "4/10" },
                 { kind = "other", text = "Level 7 (4/10)" } }), nil)

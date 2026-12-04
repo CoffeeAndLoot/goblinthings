@@ -10,16 +10,17 @@ ns.QuestPlates = QuestPlates
 QuestPlates.KEY = "questPlates"            -- the switch
 QuestPlates.SIZE_KEY = "questPlatesSize"   -- the number's font size; the "!" is a third larger
 
--- What one objective line still asks for: b - a from its "a/b"; 1 for an
--- unfinished line with no figures (a named one to slay, or a text the addon
--- may not read); nil when it is done.
+-- What one objective line still asks for: b - a from its "a/b"; 1 for a line
+-- with no figures (a named one to slay, or a text the addon may not read) that
+-- the game says is unfinished; nil when it is done or the game will not say
+-- (completed nil: a secret flag).
 local function left(line)
     if type(line) ~= "table" or line.kind ~= "objective" then
         return nil
     end
     local have, want = string.match(type(line.text) == "string" and line.text or "", "(%d+)%s*/%s*(%d+)")
     if not have then
-        return line.completed ~= true and 1 or nil
+        return line.completed == false and 1 or nil
     end
     local n = tonumber(want) - tonumber(have)
     return n > 0 and n or nil
